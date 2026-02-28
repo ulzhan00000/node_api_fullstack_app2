@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Frontend</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+    }
+    .output {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      background: #f9f9f9;
+    }
+    form {
+      margin-bottom: 20px;
+    }
+    input, button {
+      margin: 5px 0;
+      padding: 8px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>API Frontend</h1>
+
+    <!-- Get All Posts -->
+    <button id="getAllPosts">Get All Posts</button>
+
+    <!-- Get Post by ID -->
+    <form id="getPostByIdForm">
+      <h3>Get Post by ID</h3>
+      <input type="number" id="postId" placeholder="Enter Post ID" required />
+      <button type="submit">Get Post</button>
+    </form>
+
+    <!-- Create New Post -->
+    <form id="createPostForm">
+      <h3>Create New Post</h3>
+      <input type="number" id="userId" placeholder="User ID" required />
+      <input type="text" id="title" placeholder="Title" required />
+      <textarea id="body" placeholder="Body" required></textarea>
+      <button type="submit">Create Post</button>
+    </form>
+
+    <!-- Delete Post by ID -->
+    <form id="deletePostForm">
+      <h3>Delete Post by ID</h3>
+      <input type="number" id="deletePostId" placeholder="Enter Post ID" required />
+      <button type="submit">Delete Post</button>
+    </form>
+
+    <div class="output" id="output">Response will appear here...</div>
+  </div>
+
+  <script>
+    const output = document.getElementById('output');
+
+    // Helper function to display output
+    const displayOutput = (data) => {
+      if (Array.isArray(data)) {
+        output.innerHTML = '';
+        data.forEach(post => {
+          const card = document.createElement('div');
+          card.style.border = '1px solid #ccc';
+          card.style.borderRadius = '8px';
+          card.style.padding = '10px';
+          card.style.marginBottom = '10px';
+          card.style.boxShadow = '0 2px 5px rgba(0, 0, 0, 0.1)';
+
+          const title = document.createElement('h3');
+          title.textContent = post.title;
+          title.style.marginBottom = '5px';
+
+          const userId = document.createElement('p');
+          userId.textContent = `User ID: ${post.userId}`;
+          userId.style.fontWeight = 'bold';
+
+          const body = document.createElement('p');
+          body.textContent = post.body;
+
+          card.appendChild(title);
+          card.appendChild(userId);
+          card.appendChild(body);
+
+          output.appendChild(card);
+        });
+      } else {
+        output.textContent = JSON.stringify(data, null, 2);
+      }
+    };
+
+    // Get All Posts
+    document.getElementById('getAllPosts').addEventListener('click', async () => {
+      try {
+        const response = await fetch('http://localhost:2001/posts');
+        const data = await response.json();
+        displayOutput(data);
+      } catch (error) {
+        displayOutput({ error: error.message });
+      }
+    });
+
+    // Get Post by ID
+    document.getElementById('getPostByIdForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const postId = document.getElementById('postId').value;
+      try {
+        const response = await fetch(`http://localhost:2001/posts/${postId}`);
+        if (response.status === 404) {
+          displayOutput({ error: 'Post not found' });
+        } else {
+          const data = await response.json();
+          displayOutput(data);
+        }
+      } catch (error) {
+        displayOutput({ error: error.message });
+      }
+    });
+
+    // Create New Post
+    document.getElementById('createPostForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const userId = document.getElementById('userId').value;
+      const title = document.getElementById('title').value;
+      const body = document.getElementById('body').value;
+      try {
+        const response = await fetch('http://localhost:2001/posts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ userId, title, body }),
+        });
+        const data = await response.json();
+        displayOutput(data);
+      } catch (error) {
+        displayOutput({ error: error.message });
+      }
+    });
+
+    // Delete Post by ID
+    document.getElementById('deletePostForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const postId = document.getElementById('deletePostId').value;
+      try {
+        const response = await fetch(`http://localhost:2001/posts/${postId}`, {
+          method: 'DELETE',
+        });
+        if (response.status === 200) {
+          displayOutput({ message: 'Post deleted successfully' });
+        } else {
+          displayOutput({ error: 'Post not found' });
+        }
+      } catch (error) {
+        displayOutput({ error: error.message });
+      }
+    });
+  </script>
+</body>
+</html>
